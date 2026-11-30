@@ -39,28 +39,28 @@ func TestPodOpsTabFocusHighlights(t *testing.T) {
 	app := NewApp(mock.NewMockConfig(t))
 	dock := newPodOpsDock(app)
 	dock.visible = true
-	active := tcell.NewHexColor(0x39ff14)
+	active := tcell.NewHexColor(0xff3b53)
 	normal := tcell.NewHexColor(0x155a2d)
 
 	dock.highlightPane(0)
 	assert.Equal(t, active, dock.nav.GetBorderColor())
 	assert.Equal(t, normal, dock.details.GetBorderColor())
-	assert.Contains(t, dock.nav.GetTitle(), "[ACTIVE]")
+	assert.Contains(t, dock.nav.GetTitle(), "[ACTIVE RED]")
 
 	dock.highlightPane(2)
 	assert.Equal(t, active, dock.details.GetBorderColor())
 	assert.Equal(t, normal, dock.nav.GetBorderColor())
-	assert.Contains(t, dock.details.GetTitle(), "[ACTIVE]")
+	assert.Contains(t, dock.details.GetTitle(), "[ACTIVE RED]")
 
 	dock.highlightPane(3)
 	assert.Equal(t, active, dock.logTable.GetBorderColor())
 	assert.Equal(t, active, dock.logs.GetBorderColor())
-	assert.Contains(t, dock.logTable.GetTitle(), "[ACTIVE]")
+	assert.Contains(t, dock.logTable.GetTitle(), "[ACTIVE RED]")
 
 	dock.highlightPane(4)
 	assert.Equal(t, active, dock.events.GetBorderColor())
 	assert.Equal(t, normal, dock.logTable.GetBorderColor())
-	assert.Contains(t, dock.events.GetTitle(), "[ACTIVE]")
+	assert.Contains(t, dock.events.GetTitle(), "[ACTIVE RED]")
 }
 
 func TestPodOpsExposesWatchFailuresInCompactHeader(t *testing.T) {
