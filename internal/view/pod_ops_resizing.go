@@ -71,6 +71,24 @@ func (o *podOpsDock) initDockControls() {
 	o.dockArea = tview.NewFlex().SetDirection(tview.FlexRow)
 	o.dockArea.AddItem(o.toolbar, 1, 0, false)
 	o.dockArea.AddItem(o.dock, 0, 1, false)
+	o.bindMousePaneFocus()
+}
+
+// Mouse focus uses the same red border as Tab navigation. The original
+// mouse event is returned so native scrolling and selection still work.
+func (o *podOpsDock) bindMousePaneFocus() {
+	hook := func(index int) func(tview.MouseAction, *tcell.EventMouse) (tview.MouseAction, *tcell.EventMouse) {
+		return func(action tview.MouseAction, event *tcell.EventMouse) (tview.MouseAction, *tcell.EventMouse) {
+			if action == tview.MouseLeftClick && o.visible {
+				o.highlightPane(index)
+			}
+			return action, event
+		}
+	}
+	o.nav.SetMouseCapture(hook(0))
+	o.details.SetMouseCapture(hook(2))
+	o.logTable.SetMouseCapture(hook(3))
+	o.logs.SetMouseCapture(hook(3))
 }
 
 func (o *podOpsDock) resizeSidebar(delta int) {
