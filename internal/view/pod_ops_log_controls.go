@@ -112,7 +112,7 @@ func (o *podOpsDock) highlightPane(index int) {
 	}
 	o.activePane = index
 	normal := tcell.NewHexColor(0x155a2d)
-	active := tcell.NewHexColor(0x39ff14)
+	active := tcell.NewHexColor(0xff3b53)
 	// The concrete primitives expose embedded Box setters but their setter
 	// methods return different concrete types, so assign them individually.
 	o.nav.SetBorderColor(normal)
@@ -120,29 +120,37 @@ func (o *podOpsDock) highlightPane(index int) {
 	o.events.SetBorderColor(normal)
 	o.logTable.SetBorderColor(normal)
 	o.logs.SetBorderColor(normal)
+	// tview can draw a different border color while a pane has keyboard
+	// focus, so set both colors to keep the visible active pane RED.
+	o.nav.SetBorderFocusColor(active)
+	o.details.SetBorderFocusColor(active)
+	o.events.SetBorderFocusColor(active)
+	o.logTable.SetBorderFocusColor(active)
+	o.logs.SetBorderFocusColor(active)
 	if o.source != nil {
 		o.source.GetTable().SetBorderColor(normal)
+		o.source.GetTable().SetBorderFocusColor(active)
 	}
 	o.nav.SetTitle(" >_ NAVIGATE [Tab] ")
 	o.details.SetTitle(" >_ POD DOCTOR / SELECTED ")
-	o.events.SetTitle(" >_ POD EVENTS ")
+	o.events.SetTitle(" >_ POD EVENTS [c:copy] ")
 	switch index {
 	case 0:
 		o.nav.SetBorderColor(active)
-		o.nav.SetTitle(" >_ NAVIGATE [ACTIVE] ")
+		o.nav.SetTitle(" >_ NAVIGATE [ACTIVE RED] ")
 	case 1:
 		if o.source != nil {
 			o.source.GetTable().SetBorderColor(active)
 		}
 	case 2:
 		o.details.SetBorderColor(active)
-		o.details.SetTitle(" >_ POD DOCTOR [ACTIVE] ")
+		o.details.SetTitle(" >_ POD DOCTOR [ACTIVE RED] ")
 	case 3:
 		o.logTable.SetBorderColor(active)
 		o.logs.SetBorderColor(active)
 	case 4:
 		o.events.SetBorderColor(active)
-		o.events.SetTitle(" ▶ >_ POD EVENTS [ACTIVE] ")
+		o.events.SetTitle(" >_ POD EVENTS [ACTIVE RED]  c:copy ")
 	}
 	o.refreshLogTitle()
 }
@@ -266,7 +274,7 @@ func (o *podOpsDock) refreshLogTitle() {
 	title := fmt.Sprintf(" >_ LOGS %s | %d/%d | %d lines | %dKB | %s ",
 		mode, len(o.logShown), len(o.logRows), o.logTail, o.logBytes/1024, filter)
 	if o.visible && o.activePane == 3 {
-		title = " ▶ [ACTIVE]" + title
+		title = " [ACTIVE RED]" + title
 	}
 	if container != "" { title += container + " " }
 	o.logTable.SetTitle(title)
@@ -295,7 +303,7 @@ func (o *podOpsDock) resizeDock(delta int) {
 	if next == o.dockWeight { return }
 	o.dockWeight = next
 	if o.app.cockpitRight != nil {
-		o.app.cockpitRight.ResizeItem(o.dock, 0, next)
+		o.app.cockpitRight.ResizeItem(o.dockArea, 0, next)
 	}
 }
 
