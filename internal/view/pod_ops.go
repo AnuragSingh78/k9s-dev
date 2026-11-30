@@ -64,6 +64,11 @@ type podOpsDock struct {
 	kpis      *tview.Flex
 	cards     []*tview.TextView
 	dock      *tview.Flex
+	dockArea  *tview.Flex
+	toolbar   *tview.Flex
+	sidebarWidth int
+	podsWeight int
+	paneWeights [3]int
 	details   *tview.TextView
 	logs      *tview.TextView
 	logTable  *tview.Table
@@ -85,6 +90,8 @@ type podOpsDock struct {
 	statusText string
 	statusLevel model.FlashLevel
 	events    *tview.TextView
+	eventItems []v1.Event
+	selectedEvent int
 	source    *Pod
 	path      string
 	cancel    context.CancelFunc
@@ -173,6 +180,8 @@ func newPodOpsDock(app *App) *podOpsDock {
 	o.dock.AddItem(o.details, 0, 3, false)
 	o.dock.AddItem(o.logPanel, 0, 4, false)
 	o.dock.AddItem(o.events, 0, 3, false)
+	o.initEventCopy()
+	o.initDockControls()
 	o.reset()
 	return o
 }
@@ -180,7 +189,9 @@ func newPodOpsDock(app *App) *podOpsDock {
 func (o *podOpsDock) reset() {
 	o.details.SetText(" No pod selected. If the Pods table remains empty, press Ctrl+R to refresh.\n Check the active context, namespace, filters and list permissions.\n Compare with: kubectl get pods -n <namespace>")
 	o.setLogStatus(" Select a pod to preview recent container logs.")
-	o.events.SetText(" Select a pod to inspect its warning and normal events.")
+	o.eventItems = nil
+	o.selectedEvent = 0
+	o.events.SetText(" Select an event, then click COPY EVENT or press c.\n C copies all displayed events.")
 }
 
 func (o *podOpsDock) stop() {
@@ -287,6 +298,8 @@ func (o *podOpsDock) updateTable(p *Pod) {
 	}
 	o.details.SetText(" [#39ff14::]Inspecting selected pod...[-::]")
 	o.setLogStatus(" Loading bounded log snapshot...")
+	o.eventItems = nil
+	o.selectedEvent = 0
 	o.events.SetText(" Loading pod events...")
 	ctx, cancel := context.WithCancel(context.Background())
 	o.cancel = cancel
@@ -361,7 +374,6 @@ func (o *podOpsDock) loadSnapshot(ctx context.Context, path string, tailCount, b
 	if eventErr != nil {
 		diagnosis += "\n [#ffca58::]Event access unavailable; some findings may be missing.[-::]"
 	}
-	eventText := renderPodEvents(events, eventErr)
 	logRows, logContainer, logErr := fetchPodLogEntries(ctxReq, dial, pod, tailCount, byteLimit)
 	if ctx.Err() != nil {
 		return
@@ -372,7 +384,7 @@ func (o *podOpsDock) loadSnapshot(ctx context.Context, path string, tailCount, b
 		}
 		o.details.SetText(diagnosis)
 		o.setLogEntries(logRows, logContainer, logErr)
-		o.events.SetText(eventText)
+		o.setEventEntries(events, eventErr)
 		o.details.ScrollToBeginning()
 		o.logs.ScrollToBeginning()
 		o.events.ScrollToBeginning()
@@ -389,6 +401,7 @@ func (o *podOpsDock) showError(ctx context.Context, detail string) {
 		}
 		o.details.SetText("[#ff5b6e::b]Unable to inspect pod[-:-:-]\n"+tview.Escape(detail))
 		o.setLogStatus("Pod log snapshot unavailable")
+		o.eventItems = nil
 		o.events.SetText("Pod events unavailable")
 	})
 }
