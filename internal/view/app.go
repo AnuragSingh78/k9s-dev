@@ -276,7 +276,7 @@ func (a *App) keyboard(evt *tcell.EventKey) *tcell.EventKey {
 				a.podOps.focusNext(-1)
 				return nil
 			}
-			if a.podOps.handleLogKey(evt) {
+			if a.podOps.handleLogKey(evt) || a.podOps.handleEventKey(evt) {
 				return nil
 			}
 		}
@@ -320,14 +320,14 @@ func (a *App) syncPodCockpit(top model.Component) {
 	right, area := a.cockpitRight, a.cockpitArea
 	right.RemoveItem(a.Content)
 	right.RemoveItem(a.podOps.kpis)
-	right.RemoveItem(a.podOps.dock)
+	right.RemoveItem(a.podOps.dockArea)
 	area.RemoveItem(right)
 	area.RemoveItem(a.podOps.nav)
 	if show {
-		area.AddItem(a.podOps.nav, 22, 0, false)
+		area.AddItem(a.podOps.nav, a.podOps.sidebarWidth, 0, false)
 		right.AddItem(a.podOps.kpis, 3, 0, false)
-		right.AddItem(a.Content, 0, 7, true)
-		right.AddItem(a.podOps.dock, 0, 6, false)
+		right.AddItem(a.Content, 0, a.podOps.podsWeight, true)
+		right.AddItem(a.podOps.dockArea, 0, a.podOps.dockWeight, false)
 	} else {
 		right.AddItem(a.Content, 0, 1, true)
 	}
