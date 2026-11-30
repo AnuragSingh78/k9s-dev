@@ -226,6 +226,42 @@ Setting `emeraldMouse: true` or omitting it enables mouse support. This field
 is an Emerald-only extension; upstream K9s uses `enableMouse`. Physical
 single-click behavior also depends on the terminal forwarding mouse events.
 
+## Phase 4.2 — Event copying, resize buttons and red focus
+
+In the main Pods cockpit, click an event message to select it. **COPY EVENT**
+(or **c** / Enter when the Events pane is focused) copies the selected event's
+full type, reason, timestamp and untruncated message to the clipboard.
+**COPY ALL** (or uppercase **C**) copies the up-to-20 displayed events.
+
+This uses the existing K9s clipboard support (native Windows, then OSC52
+fallback where supported). A failed write reports an error. Windows Terminal
+also supports manual Shift+mouse text selection when needed.
+
+A one-line bar of **real clickable buttons** appears above the lower panes:
+
+| Button | Change |
+|---|---|
+| COPY EVENT / COPY ALL | Copy selected event / all displayed pod events |
+| NAV- / NAV+ | Narrow / widen sidebar |
+| POD- / POD+ | Decrease / increase pod table height |
+| DOC- / DOC+ | Narrow / widen Pod Doctor |
+| LOG- / LOG+ | Narrow / widen Recent Logs |
+| EVT- / EVT+ | Narrow / widen Pod Events |
+| RESET | Restore all original default panel sizes |
+
+Defaults are preserved: sidebar width **22**, Pods height weight **7**, lower
+panes height weight **6**, Doctor:Logs:Events widths **3:4:3**. Resizes are
+session-only, bounded and non-persistent. Shrinking one lower panel gives the
+others more width; shrinking Pods gives the lower section more height.
+
+**Tab / Shift+Tab** still navigates all five cockpit areas. The active pane
+now has a **bright red border**, while unfocused borders remain dark green.
+Selected pods stay neon green; amber warnings and red errors remain distinct.
+
+This phase does not change Kubernetes requests, watchers, log data, RBAC or
+pod actions. Your current working EXE stays unchanged unless you opt in to a
+new build.
+
 ## Phase 4 — Interactive Recent Logs
 
 The **main Emerald Pods cockpit** now has a selectable Recent Logs table and
